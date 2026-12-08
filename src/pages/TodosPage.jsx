@@ -1,20 +1,22 @@
-
 import { useEffect, useReducer } from 'react';
-import TodoList from './TodoList/TodoList.jsx';
-import TodoForm from './TodoForm.jsx';
-import SortBy from '../../shared/SortBy.jsx';
-import FilterInput from '../../shared/FilterInput.jsx';
-import useDebounce from '../../utils/useDebounce.js';
-import { useAuth } from '../../contexts/AuthContext.jsx';
+import TodoList from '../features/Todos/TodoList/TodoList.jsx';
+import TodoForm from '../features/Todos/TodoForm.jsx';
+import SortBy from '../shared/SortBy.jsx';
+import FilterInput from '../shared/FilterInput.jsx';
+import useDebounce from '../utils/useDebounce.js';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import { useSearchParams } from 'react-router';
+import StatusFilter from '../shared/StatusFilter.jsx';
 
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from '../../reducers/todoReducer.js';
+} from '../reducers/todoReducer.js';
 
 function TodosPage() {
   const { token } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [state, dispatch] = useReducer(
     todoReducer,
@@ -32,6 +34,19 @@ function TodosPage() {
     dataVersion,
   } = state;
 
+  const statusFilter = searchParams.get('status') || 'all';
+
+  const pageParam = parseInt(searchParams.get('page') ?? '0', 10);
+  const limitParam = parseInt(searchParams.get('limit') ?? '99', 10);
+
+  const page = Number.isFinite(pageParam) && pageParam >= 0
+    ? pageParam
+    : 0;
+
+  const limit = Number.isFinite(limitParam) && limitParam > 0
+    ? limitParam
+    : 99;
+
   const debouncedFilterTerm = useDebounce(filterTerm, 300);
 
   const handleFilterChange = (newTerm) => {
@@ -41,76 +56,79 @@ function TodosPage() {
     });
   };
 
-  async function fetchTodos() {
-    dispatch({
-      type: TODO_ACTIONS.FETCH_START,
-    });
-
-    try {
-      const paramsObject = {
-        sortBy,
-        sortDirection,
-        limit: 100,
-      };
-
-      if (debouncedFilterTerm) {
-        paramsObject.find = debouncedFilterTerm;
-      }
-
-      const params = new URLSearchParams(paramsObject);
-
-      const response = await fetch(`/api/tasks?${params}`, {
-        headers: {
-          'X-CSRF-TOKEN': token,
-        },
-        credentials: 'include',
-      });
-
-      if (response.status === 401) {
-        throw new Error('Unauthorized');
-      }
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch todos');
-      }
-
-      const data = await response.json();
-
+  useEffect(() => {
+    async function fetchTodos() {
       dispatch({
-        type: TODO_ACTIONS.FETCH_SUCCESS,
-        payload: { todos: data.tasks },
+        type: TODO_ACTIONS.FETCH_START,
       });
 
-    } catch (error) {
-      if (
-        debouncedFilterTerm ||
-        sortBy !== 'createdAt' ||
-        sortDirection !== 'desc'
-      ) {
-        dispatch({
-          type: TODO_ACTIONS.FETCH_ERROR,
-          payload: {
-            message: `Error filtering/sorting todos: ${error.message}`,
-            isFilterError: true,
+      try {
+        const paramsObject = {
+          sortBy,
+          sortDirection,
+          page: String(page),   // NEW
+          limit: String(limit), // UPDATED
+        };
+
+        if (debouncedFilterTerm) {
+          paramsObject.find = debouncedFilterTerm;
+        }
+
+        const params = new URLSearchParams(paramsObject);
+
+        const response = await fetch(`/api/tasks?${params}`, {
+          method: 'GET',
+          headers: {
+            'X-CSRF-TOKEN': token,
           },
+          credentials: 'include',
         });
-      } else {
+
+        if (response.status === 401) {
+          throw new Error('Unauthorized');
+        }
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch todos');
+        }
+
+        const data = await response.json();
+
         dispatch({
-          type: TODO_ACTIONS.FETCH_ERROR,
-          payload: {
-            message: `Error fetching todos: ${error.message}`,
-            isFilterError: false,
-          },
+          type: TODO_ACTIONS.FETCH_SUCCESS,
+          payload: { todos: data.tasks },
         });
+
+      } catch (error) {
+        if (
+          debouncedFilterTerm ||
+          sortBy !== 'createdAt' ||
+          sortDirection !== 'desc'
+        ) {
+          dispatch({
+            type: TODO_ACTIONS.FETCH_ERROR,
+            payload: {
+              message: `Error filtering/sorting todos: ${error.message}`,
+              isFilterError: true,
+            },
+          });
+        } else {
+          dispatch({
+            type: TODO_ACTIONS.FETCH_ERROR,
+            payload: {
+              message: `Error fetching todos: ${error.message}`,
+              isFilterError: false,
+            },
+          });
+        }
       }
     }
-  }
 
-  useEffect(() => {
     if (token) {
       fetchTodos();
     }
-  }, [token, sortBy, sortDirection, debouncedFilterTerm]);
+
+  }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit]);
 
   async function addTodo(todoTitle) {
     const newTodo = {
@@ -266,6 +284,16 @@ function TodosPage() {
     }
   }
 
+  const handlePageChange = (nextPage) => {
+    const safePage = Math.max(0, nextPage);
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.set('page', String(safePage));
+    nextParams.set('limit', String(limit));
+
+    setSearchParams(nextParams);
+  };
+
   return (
     <div>
       {error && (
@@ -337,6 +365,9 @@ function TodosPage() {
         }
       />
 
+      {/* NEW: Status filter component */}
+      <StatusFilter />
+
       <FilterInput
         filterTerm={filterTerm}
         onFilterChange={handleFilterChange}
@@ -349,7 +380,28 @@ function TodosPage() {
         onCompleteTodo={completeTodo}
         onUpdateTodo={updateTodo}
         dataVersion={dataVersion}
+        statusFilter={statusFilter}
       />
+
+      {/* NEW: Pagination controls */}
+      <div>
+        <button
+          type="button"
+          onClick={() => handlePageChange(page - 1)}
+          disabled={page === 0}
+        >
+          Previous
+        </button>
+
+        <span>Page {page + 1}</span>
+
+        <button
+          type="button"
+          onClick={() => handlePageChange(page + 1)}
+        >
+          Next
+        </button>
+      </div>
     </div>
   );
 }
