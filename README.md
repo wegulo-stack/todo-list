@@ -44,11 +44,11 @@ Deployment link will be added when the application is deployed.
 
 ### Desktop View
 
-https://github.com/wegulo-stack/todo-list/src/assets/desktop_view.png
+![Desktop View](./src/assets/desktop_view.png)
 
 ### Mobile View
 
-https://github.com/wegulo-stack/todo-list/src/assets/mobile_view.png
+![Mobile View](./src/assets/mobile_view.png)
 
 ## Getting Started
 
