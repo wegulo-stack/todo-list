@@ -1,3 +1,13 @@
-.profile section { padding: 16px; margin-top: 16px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; }
-.profile h3 { margin-top: 0; }
-.loading { color: #475569; }
+.profile section { 
+  padding: 16px; 
+  margin-top: 16px; 
+  background-color: #f8fafc; 
+  border: 1px solid #cbd5e1; 
+  border-radius: 5px; 
+}
+.profile h3 { 
+    margin-top: 0; 
+}
+.loading { 
+  color: #475569; 
+}

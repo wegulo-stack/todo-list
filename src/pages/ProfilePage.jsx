@@ -60,7 +60,7 @@ function ProfilePage() {
   }, [token]);
 
   return (
-    <div className={styles.profilePage}>
+    <div className={styles.profile}>
       <h2>User Profile</h2>
 
       <section>
