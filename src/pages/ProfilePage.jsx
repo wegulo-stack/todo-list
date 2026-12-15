@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import styles from './ProfilePage.module.css';
 
 function ProfilePage() {
   const { email, token, isAuthenticated } = useAuth();
@@ -59,7 +60,7 @@ function ProfilePage() {
   }, [token]);
 
   return (
-    <div>
+    <div className={styles.profile}>
       <h2>User Profile</h2>
 
       <section>
@@ -74,7 +75,9 @@ function ProfilePage() {
         <h3>Todo Statistics</h3>
 
         {loading ? (
-          <p>Loading statistics...</p>
+          <p className={styles.loading} role="status">
+            Loading statistics...
+          </p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : (

@@ -1,0 +1,20 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.loading {
+  color: #475569;
+  background-color: #f1f5f9;
+  padding: 12px;
+  border-radius: 5px;
+}

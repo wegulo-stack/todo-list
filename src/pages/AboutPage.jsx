@@ -1,6 +1,8 @@
+import styles from './AboutPage.module.css';
+
 function AboutPage() {
   return (
-    <div>
+    <div className={styles.about}>
       <h2>About My Todo List</h2>
 
       <p>

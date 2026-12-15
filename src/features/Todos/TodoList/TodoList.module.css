@@ -1,0 +1,16 @@
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #475569;
+  background-color: #f1f5f9;
+  border-radius: 5px;
+}

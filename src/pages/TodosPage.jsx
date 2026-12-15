@@ -7,6 +7,7 @@ import useDebounce from '../utils/useDebounce.js';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '../shared/StatusFilter.jsx';
+import styles from './TodosPage.module.css';
 
 import {
   todoReducer,
@@ -295,7 +296,7 @@ function TodosPage() {
   };
 
   return (
-    <div>
+    <div className={styles.page}>
       {error && (
         <div>
           <p role="alert">{error}</p>
@@ -340,7 +341,7 @@ function TodosPage() {
         </div>
       )}
 
-      {isTodoListLoading && <p>Loading todos...</p>}
+      {isTodoListLoading && <p className={styles.loading} role="status">Loading todos...</p>}
 
       <SortBy
         sortBy={sortBy}
@@ -384,7 +385,7 @@ function TodosPage() {
       />
 
       {/* NEW: Pagination controls */}
-      <div>
+      <div className={styles.pagination}>
         <button
           type="button"
           onClick={() => handlePageChange(page - 1)}
