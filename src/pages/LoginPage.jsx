@@ -52,6 +52,7 @@ function LoginPage() {
             id="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            maxLength={50}
             required
           />
         </div>
@@ -63,6 +64,7 @@ function LoginPage() {
             id="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            maxLength={50}
             required
           />
         </div>
