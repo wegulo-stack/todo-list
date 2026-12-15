@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import TextInputWithLabel from '../../../shared/TextInputWithLabel.jsx';
 import isValidTodoTitle from '../../../utils/todoValidation.jsx';
+import styles from './TodoListItem.module.css';
 
 function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -26,8 +27,8 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
   }
 
   return (
-    <li> 
-      <form onSubmit={handleUpdate}>
+    <li className={styles.item}> 
+      <form className={styles.form} onSubmit={handleUpdate}>
         {isEditing ? (
           <>
             <TextInputWithLabel value={workingTitle} onChange={handleEdit}/>
@@ -48,7 +49,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
                         onChange={() => onCompleteTodo(todo.id)}
                     />
                 </label>
-                <span onClick={() => setIsEditing(true)}>{todo.title}</span>
+                <span className={`${styles.title} ${todo.isCompleted ? styles.completed : ''}`} onClick={() => setIsEditing(true)}>{todo.title}</span>
             </>
         )}
       </form> 

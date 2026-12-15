@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import styles from './Navigation.module.css';
 
 function Navigation() {
   const { isAuthenticated } = useAuth();
@@ -11,14 +12,7 @@ function Navigation() {
 
   return (
     <nav>
-      <ul
-        style={{
-          listStyle: 'none',
-          display: 'flex',
-          gap: '1rem',
-          padding: 0,
-        }}
-      >
+      <ul className={styles.links}>
         <li>
           <NavLink to="/about" style={navLinkStyle}>
             About

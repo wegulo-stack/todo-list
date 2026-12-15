@@ -1,14 +1,15 @@
 import { Link } from 'react-router';
+import styles from './NotFoundPage.module.css';
 
 function NotFoundPage() {
   return (
-    <div>
+    <div className={styles.page}>
       <h2>404 - Page Not Found</h2>
 
       <p>The page you are looking for does not exist.</p>
 
       <nav>
-        <ul>
+        <ul className={styles.links}>
           <li>
             <Link to="/">Home</Link>
           </li>
